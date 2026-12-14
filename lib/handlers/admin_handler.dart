@@ -78,6 +78,75 @@ Future<void> handleAdmin(
 
       refresh = true;
       break;
+
+    // -------------------------------------------------------------------------
+    // GET /admin/lastClientVersion
+    // Retourne la version cliente actuelle de starWords.
+    // -------------------------------------------------------------------------
+    case '/admin/lastClientVersion' when req.method == 'GET':
+      jsonResponse(
+        req.response,
+        {
+          'last_client_version': lastClientVersion,
+        },
+      );
+      await req.response.close();
+      return;
+
+    // -------------------------------------------------------------------------
+    // POST /admin/updateClientVersion
+    // Met à jour la version cliente actuelle de starWords.
+    // Appelée à chaque push sur GitHub.
+    //
+    // Corps attendu (JSON) : { "version": "3.9.0" }
+    // -------------------------------------------------------------------------
+    case '/admin/updateClientVersion' when req.method == 'POST':
+      final content = await utf8.decodeStream(req);
+
+      String? newVersion;
+
+      try {
+        final data = jsonDecode(content);
+        if (data is Map && data['version'] is String) {
+          newVersion = data['version'] as String;
+        }
+      } catch (_) {
+        // Corps non-JSON → on tente aussi le format formulaire
+        // (version=3.9.0) pour rester tolérant.
+        final formData = Uri.splitQueryString(content);
+        newVersion = formData['version'];
+      }
+
+      if (newVersion == null ||
+          !RegExp(r'^\d+\.\d+\.\d+$').hasMatch(newVersion)) {
+        jsonResponse(
+          req.response,
+          {
+            'status': 'error',
+            'message': 'invalid or missing version',
+          },
+          statusCode: HttpStatus.badRequest,
+        );
+        return;
+      }
+
+      setLastClientVersion(newVersion);
+
+      if (debug) {
+        print(
+          "[v$version] ⬆ client version updated to $newVersion",
+        );
+      }
+
+      jsonResponse(
+        req.response,
+        {
+          'status': 'ok',
+          'last_client_version': lastClientVersion,
+        },
+      );
+      await req.response.close();
+      return;
   }
 
   // traitement commun des POST admin

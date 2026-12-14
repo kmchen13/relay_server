@@ -15,6 +15,7 @@ import 'handlers/dictionary_handler.dart';
 import 'handlers/get_free_players.dart';
 import 'constants.dart';
 import 'services/messages_repository.dart';
+import 'services/utility.dart';
 
 ///Affichage des logs de requêtes HTTP avec un formatage spécifique.
 String? _lastLogKey;
@@ -53,6 +54,7 @@ void _logRequest(String rqt, Map<String, String> queryParameters) {
 }
 
 Future<void> main() async {
+  loadLastClientVersion();
   late PostgreSQLConnection connection;
 
   /// Détermine si l'application s'exécute en local

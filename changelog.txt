@@ -75,4 +75,5 @@
 3.2.10
     Corrections affichage logs pour Render
     suppression $appName des logs
-    
+3.3.0
+    Ajout lastClientVersion
