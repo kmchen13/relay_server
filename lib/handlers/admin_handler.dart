@@ -10,6 +10,23 @@ Future<void> handleAdmin(
   HttpRequest req,
   PlayersRepository repo,
 ) async {
+  // ---------------------------------------------------------------------------
+  // Vérification du token pour TOUTES les routes /admin/*
+  // ---------------------------------------------------------------------------
+  final auth = req.headers.value('authorization');
+  if (adminToken.isEmpty || auth != 'Bearer $adminToken') {
+    jsonResponse(
+      req.response,
+      {
+        'status': 'error',
+        'message': 'forbidden',
+      },
+      statusCode: HttpStatus.forbidden,
+    );
+    await req.response.close();
+    return;
+  }
+
   bool refresh = false;
 
   switch (req.uri.path) {
@@ -17,13 +34,9 @@ Future<void> handleAdmin(
       setDebug(!debug);
 
       if (debug) {
-        print(
-          "[v$version] 🐞 debug mode enabled",
-        );
+        print("[v$version] 🐞 debug mode enabled");
       } else {
-        print(
-          "[v$version] 🐞 debug mode disabled",
-        );
+        print("[v$version] 🐞 debug mode disabled");
       }
 
       refresh = true;
@@ -33,9 +46,7 @@ Future<void> handleAdmin(
       await repo.clear();
 
       if (debug) {
-        print(
-          "[v$version] 🧹 messages table cleared",
-        );
+        print("[v$version] 🧹 messages table cleared");
       }
 
       refresh = true;
@@ -63,17 +74,10 @@ Future<void> handleAdmin(
         return;
       }
 
-      await repo.deleteMessage(
-        user,
-        partner,
-        date,
-      );
+      await repo.deleteMessage(user, partner, date);
 
       if (debug) {
-        print(
-          "[v$version] 🗑 message supprimé "
-          "$user/$partner/$date",
-        );
+        print("[v$version] 🗑 message supprimé $user/$partner/$date");
       }
 
       refresh = true;
@@ -81,7 +85,6 @@ Future<void> handleAdmin(
 
     // -------------------------------------------------------------------------
     // GET /admin/lastClientVersion
-    // Retourne la version cliente actuelle de starWords.
     // -------------------------------------------------------------------------
     case '/admin/lastClientVersion' when req.method == 'GET':
       jsonResponse(
@@ -95,10 +98,6 @@ Future<void> handleAdmin(
 
     // -------------------------------------------------------------------------
     // POST /admin/updateClientVersion
-    // Met à jour la version cliente actuelle de starWords.
-    // Appelée à chaque push sur GitHub.
-    //
-    // Corps attendu (JSON) : { "version": "3.9.0" }
     // -------------------------------------------------------------------------
     case '/admin/updateClientVersion' when req.method == 'POST':
       final content = await utf8.decodeStream(req);
@@ -111,8 +110,6 @@ Future<void> handleAdmin(
           newVersion = data['version'] as String;
         }
       } catch (_) {
-        // Corps non-JSON → on tente aussi le format formulaire
-        // (version=3.9.0) pour rester tolérant.
         final formData = Uri.splitQueryString(content);
         newVersion = formData['version'];
       }
@@ -133,9 +130,7 @@ Future<void> handleAdmin(
       setLastClientVersion(newVersion);
 
       if (debug) {
-        print(
-          "[v$version] ⬆ client version updated to $newVersion",
-        );
+        print("[v$version] ⬆ client version updated to $newVersion");
       }
 
       jsonResponse(
@@ -163,14 +158,8 @@ Future<void> handleAdmin(
   }
 
   // affichage normal GET /admin/players
-
   req.response.statusCode = HttpStatus.ok;
-
   req.response.headers.contentType = ContentType.html;
-
-  req.response.write(
-    await showMessagesAsHTML(repo),
-  );
-
+  req.response.write(await showMessagesAsHTML(repo));
   await req.response.close();
 }
