@@ -84,19 +84,6 @@ Future<void> handleAdmin(
       break;
 
     // -------------------------------------------------------------------------
-    // GET /admin/lastClientVersion
-    // -------------------------------------------------------------------------
-    case '/admin/lastClientVersion' when req.method == 'GET':
-      jsonResponse(
-        req.response,
-        {
-          'last_client_version': lastClientVersion,
-        },
-      );
-      await req.response.close();
-      return;
-
-    // -------------------------------------------------------------------------
     // POST /admin/updateClientVersion
     // -------------------------------------------------------------------------
     case '/admin/updateClientVersion' when req.method == 'POST':

@@ -13,6 +13,7 @@ import 'handlers/admin_handler.dart';
 import 'handlers/ack_handler.dart';
 import 'handlers/dictionary_handler.dart';
 import 'handlers/get_free_players.dart';
+import 'handlers/clientversion_handler.dart';
 import 'constants.dart';
 import 'services/messages_repository.dart';
 import 'services/utility.dart';
@@ -177,6 +178,17 @@ Future<void> startServer(repo) async {
         await handleDictionary(req);
       } else if (req.method == 'GET' && rqt == '/freeplayers') {
         await getFreePlayersList(req, repo);
+      } else if (req.method == 'GET' && rqt == '/lastClientVersion') {
+        await handleClientVersion(req);
+      } else {
+        jsonResponse(
+          req.response,
+          {
+            'status': 'error',
+            'message': 'not found',
+          },
+          statusCode: HttpStatus.notFound,
+        );
       }
     } catch (e, st) {
       if (debug) {

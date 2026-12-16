@@ -7,7 +7,7 @@ bool get debug => _debug;
 void setDebug(bool v) => _debug = v;
 const String appName = "Relay_server";
 const int noMsgDelaySeconds = 5;
-const String version = "3.3.1";
+const String version = "3.4.0";
 
 /// Token partagé pour protéger les endpoints /admin.
 /// Lu depuis l'environnement système au démarrage du relay.

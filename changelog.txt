@@ -79,3 +79,6 @@
     Ajout lastClientVersion
 3.3.1
     Ajout protection admin par token
+3.4.0
+    Ajout controle versioning et forçage mise à jour en cas de mise à jour mineure
+    Ajout de la mise à jour de pubspec.yaml par bin/update_version.bash
