@@ -14,3 +14,5 @@ dependencies:
   dotenv: ^4.0.0
   
 startCommand: dart run lib/relay_server.dart
+dev_dependencies:
+  change_app_package_name_plus: ^1.6.0

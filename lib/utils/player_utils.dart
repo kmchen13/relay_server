@@ -172,6 +172,7 @@ Future<void> showPlayers(PlayersRepository repo) async {
 
 Future<String> showMessagesAsHTML(
   PlayersRepository repo,
+  String csrfToken,
 ) async {
   final results = await repo.connection.query('''
     SELECT
@@ -256,6 +257,7 @@ button {
  gap:10px;
  align-items:center;
  margin-bottom:15px;
+ flex-wrap:wrap;
 }
 </style>
 
@@ -286,14 +288,23 @@ Rafraîchir
 </form>
 
 <form method="POST" action="/admin/clear">
+<input type="hidden" name="csrf" value="$csrfToken">
 <button class="delete-button" type="submit">
 Clear messages
 </button>
 </form>
 
 <form method="POST" action="/admin/toggleDebug">
+<input type="hidden" name="csrf" value="$csrfToken">
 <button class="$debugClass" type="submit">
 $debugLabel
+</button>
+</form>
+
+<form method="POST" action="/admin/logout">
+<input type="hidden" name="csrf" value="$csrfToken">
+<button type="submit">
+Déconnexion
 </button>
 </form>
 
@@ -344,6 +355,7 @@ ${msg.type}
  action="/admin/entryDelete"
  onsubmit="return confirmDelete('${msg.user}-${msg.partner ?? ''}')">
 
+<input type="hidden" name="csrf" value="$csrfToken">
 <input type="hidden" name="user" value="${msg.user}">
 <input type="hidden" name="partner" value="${msg.partner ?? ''}">
 <input type="hidden" name="date" value="${msg.date}">
