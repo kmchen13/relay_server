@@ -60,7 +60,8 @@
     Correction showPlayersHTML
 3.2.3
     Correction admin_handler
-3.2.4
+3.2.4<td>${msg.user.substring(0, 8)}</td>
+
     Modification affichage logs
 3.2.5
     Adapatation logs répétitifs pour Render
@@ -82,4 +83,7 @@
 3.4.0
     Ajout version_check_service
     Ajout /admin/login logout et cookie suppression
+3.4.1
+    Correction player_utils.showMessagesAsHTML
+    
     

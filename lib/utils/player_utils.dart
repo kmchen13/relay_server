@@ -336,9 +336,9 @@ Déconnexion
     buffer.writeln('''
 <tr>
 
-<td>${msg.user}</td>
+<td>${msg.user.length >= 8 ? msg.user.substring(0, 8) : msg.user}</td>
 
-<td>${msg.partner ?? ''}</td>
+<td>${(msg.partner?.length ?? 0) >= 8 ? msg.partner!.substring(0, 8) : msg.partner ?? ''}</td>
 
 <td>
 ${dt.toIso8601String()}<br>
